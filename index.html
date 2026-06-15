@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crimson Study Planner - KU 과제 및 공부 계획 자동 관리</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside>
+            <div class="logo-container">
+                <div class="logo">
+                    <span class="logo-icon">🐯</span>
+                    <div class="logo-text">
+                        <span class="logo-title">Crimson Plan</span>
+                        <span class="logo-subtitle">Korea University</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="sidebar-section">
+                <h3 class="section-title">대시보드 현황</h3>
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <span id="stat-active-count" class="stat-val crimson-text">0</span>
+                        <span class="stat-label">진행중 과제</span>
+                    </div>
+                    <div class="stat-item">
+                        <span id="stat-today-hours" class="stat-val">0h</span>
+                        <span class="stat-label">오늘 공부 시간</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Study Capacity Settings -->
+            <div class="sidebar-section" style="flex-grow: 1;">
+                <h3 class="section-title">
+                    하루 최대 학습시간 설정
+                    <span style="font-size: 0.7rem; color: var(--gold); text-transform: none; font-weight: normal; letter-spacing: 0;">(단위: 시간)</span>
+                </h3>
+                <form id="capacity-form" class="settings-form">
+                    <div class="day-capacity-input">
+                        <label for="cap-1">월요일</label>
+                        <input type="number" id="cap-1" min="0" max="24" step="0.5" value="3">
+                    </div>
+                    <div class="day-capacity-input">
+                        <label for="cap-2">화요일</label>
+                        <input type="number" id="cap-2" min="0" max="24" step="0.5" value="3">
+                    </div>
+                    <div class="day-capacity-input">
+                        <label for="cap-3">수요일</label>
+                        <input type="number" id="cap-3" min="0" max="24" step="0.5" value="3">
+                    </div>
+                    <div class="day-capacity-input">
+                        <label for="cap-4">목요일</label>
+                        <input type="number" id="cap-4" min="0" max="24" step="0.5" value="3">
+                    </div>
+                    <div class="day-capacity-input">
+                        <label for="cap-5">금요일</label>
+                        <input type="number" id="cap-5" min="0" max="24" step="0.5" value="4">
+                    </div>
+                    <div class="day-capacity-input">
+                        <label for="cap-6">토요일</label>
+                        <input type="number" id="cap-6" min="0" max="24" step="0.5" value="6">
+                    </div>
+                    <div class="day-capacity-input">
+                        <label for="cap-0">일요일</label>
+                        <input type="number" id="cap-0" min="0" max="24" step="0.5" value="6">
+                    </div>
+                    <button type="submit" class="btn-secondary" style="margin-top: 0.5rem; width: 100%;">설정 저장 및 반영</button>
+                </form>
+            </div>
+
+            <!-- Footer & Actions -->
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-toggle-btn">
+                    <span id="theme-icon">☀️</span> <span id="theme-text">라이트 모드 보기</span>
+                </button>
+                <div style="font-size: 0.75rem; text-align: center; color: var(--text-muted);">
+                    고려대학교 영어영문학과 학우용 플래너<br>Designed by Antigravity
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Assignment Manager Section -->
+            <section class="glass-container assignment-section">
+                <div class="section-header">
+                    <h2>과제 관리 리스트</h2>
+                    <button id="add-assignment-btn" class="btn-primary">
+                        <span>+</span> 과제 등록
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="assignment-filters">
+                    <button class="filter-btn active" data-filter="all">전체</button>
+                    <button class="filter-btn" data-filter="todo">대기 중</button>
+                    <button class="filter-btn" data-filter="in_progress">진행 중</button>
+                    <button class="filter-btn" data-filter="completed">완료</button>
+                </div>
+
+                <!-- Assignment Cards Grid/List -->
+                <div id="assignment-list" class="assignment-list">
+                    <!-- Cards will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- Auto Study Timeline Section -->
+            <section class="glass-container planner-section">
+                <div class="section-header">
+                    <h2>공부 계획 타임라인</h2>
+                    <button id="regenerate-plan-btn" class="btn-accent">
+                        <span>⚡</span> 계획 수동 갱신
+                    </button>
+                </div>
+                
+                <!-- Daily Study Timeline -->
+                <div id="timeline-list" class="timeline-list">
+                    <!-- Daily timeline schedule items will be dynamically inserted here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Assignment Modal (Add / Edit) -->
+    <div id="assignment-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">과제 추가 등록</h3>
+                <button id="modal-close-btn" class="modal-close">&times;</button>
+            </div>
+            <form id="assignment-form">
+                <input type="hidden" id="assignment-id">
+                <div class="modal-body">
+                    <!-- Subject & Title -->
+                    <div class="form-group">
+                        <label for="form-subject">과목명</label>
+                        <input type="text" id="form-subject" class="form-input" placeholder="예: 전공영어강독, 영문학개론" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="form-title">과제명</label>
+                        <input type="text" id="form-title" class="form-input" placeholder="예: 미드텀 에세이 작성 및 제출" required>
+                    </div>
+
+                    <!-- Due Date and Time -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="form-due-date">마감일</label>
+                            <input type="date" id="form-due-date" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-due-time">마감시간</label>
+                            <input type="time" id="form-due-time" class="form-input" value="23:59" required>
+                        </div>
+                    </div>
+
+                    <!-- Estimated Hours and Difficulty -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="form-hours">예상 소요 시간 (시간)</label>
+                            <input type="number" id="form-hours" class="form-input" min="0.5" max="100" step="0.5" value="4" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="form-difficulty">난이도</label>
+                            <select id="form-difficulty" class="form-select">
+                                <option value="easy">쉬움 (가벼운 읽기/정리)</option>
+                                <option value="medium" selected>보통 (일반 과제/요약문)</option>
+                                <option value="hard">어려움 (에세이/리서치 페이퍼)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Study Distribution Mode -->
+                    <div class="form-group">
+                        <label for="form-dist-mode">공부 시간 분배 방식</label>
+                        <select id="form-dist-mode" class="form-select">
+                            <option value="even" selected>균등 분배 (매일 균일한 시간 학습)</option>
+                            <option value="early">벼락치기 방지 (초반에 집중 배치하고 갈수록 가볍게)</option>
+                            <option value="late">마감 직전 집중 (마감 직전에 집중적으로 공부)</option>
+                        </select>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="form-group">
+                        <label for="form-notes">상세 메모</label>
+                        <textarea id="form-notes" class="form-textarea" placeholder="참고자료 범위나 필요한 단계를 적어주세요."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="modal-cancel-btn" class="btn-secondary">취소</button>
+                    <button type="submit" class="btn-primary">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
